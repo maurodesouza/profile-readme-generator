@@ -6,6 +6,8 @@ import { url } from '#/utils/url';
 import { observer } from 'mobx-react-lite';
 import type { ReactNode } from 'react';
 
+import { Tooltip } from '#/components/atoms/tooltip';
+
 type SocialStyles = {
   type: 'icon' | 'badge';
   style: string;
@@ -54,6 +56,7 @@ export const SocialsSection = observer(function SocialsSection(
     >
       {Object.entries(socials).map(([social, { link, ...rest }]) => {
         const props = { ...rest, style };
+        const displayName = 'message' in rest ? rest.message : social;
 
         const Wrapper = link
           ? 'a'
@@ -67,11 +70,16 @@ export const SocialsSection = observer(function SocialsSection(
 
         return (
           <Wrapper href={link} key={social} target="_blank">
-            <img
-              style={{ height: `${height}px` }}
-              alt={t('social-logo', { social })}
-              src={url.getSocialImg(type, social, props)}
-            />
+            <Tooltip
+              content={displayName}
+              className="bg-black text-white border-black"
+            >
+              <img
+                style={{ height: `${height}px` }}
+                alt={t('social-logo', { social })}
+                src={url.getSocialImg(type, social, props)}
+              />
+            </Tooltip>
           </Wrapper>
         );
       })}

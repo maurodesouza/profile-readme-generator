@@ -1,7 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { fireEvent, render, cleanup, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 
+import { EditableIcon, IconProviders } from '#/types';
 import { TechsSection } from '../section';
 
 const messages = {
@@ -24,18 +25,20 @@ const makeIcon = (
   path: string,
   variants?: string[],
   variantIndex?: number
-) => ({
+): EditableIcon => ({
   name: 'test',
   color: '#fff',
   alias: [],
   tags: [],
-  available_providers: ['devicons'],
+  available_providers: [IconProviders.DEVICONS],
   providers: {
-    devicons: variants ? { path, variants } : { path },
+    [IconProviders.DEVICONS]: variants ? { path, variants } : { path },
   },
-  currentProvider: 'devicons',
+  currentProvider: IconProviders.DEVICONS,
   config:
-    variantIndex !== undefined ? { devicons: { variant: variantIndex } } : {},
+    variantIndex !== undefined
+      ? { [IconProviders.DEVICONS]: { variant: variantIndex } }
+      : {},
 });
 
 describe('FEATURE - TechsSection', () => {
@@ -47,7 +50,7 @@ describe('FEATURE - TechsSection', () => {
     const { container } = renderWithProvider(
       <TechsSection
         content={{
-          icons: { javascript: makeIcon('https://example.com/js.svg') as any },
+          icons: { javascript: makeIcon('https://example.com/js.svg') },
           styles: { height: 40 },
         }}
         styles={{ align: 'center', spacing: 12 }}
@@ -66,8 +69,8 @@ describe('FEATURE - TechsSection', () => {
       <TechsSection
         content={{
           icons: {
-            javascript: makeIcon('https://example.com/js.svg') as any,
-            react: makeIcon('https://example.com/react.svg') as any,
+            javascript: makeIcon('https://example.com/js.svg'),
+            react: makeIcon('https://example.com/react.svg'),
           },
           styles: { height: 40 },
         }}
@@ -82,6 +85,34 @@ describe('FEATURE - TechsSection', () => {
     expect(imgs[1]?.getAttribute('src')).toBe('https://example.com/react.svg');
   });
 
+  it('shows the technology name in a black tooltip when hovered', async () => {
+    const icon: EditableIcon = {
+      ...makeIcon('https://example.com/js.svg'),
+      available_providers: [IconProviders.DEVICONS, IconProviders.SHIELDS],
+      providers: {
+        ...makeIcon('https://example.com/js.svg').providers,
+        [IconProviders.SHIELDS]: {
+          path: 'https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript',
+        },
+      },
+    };
+    const { container } = renderWithProvider(
+      <TechsSection
+        content={{
+          icons: { javascript: icon },
+          styles: { height: 40 },
+        }}
+        styles={{ align: 'center', spacing: 12 }}
+      />
+    );
+
+    fireEvent.mouseEnter(container.querySelector('img')!);
+
+    const tooltip = await screen.findByText('JavaScript');
+    expect(tooltip.className).toContain('bg-black');
+    expect(tooltip.className).toContain('text-white');
+  });
+
   it('uses the variant at the configured index when variants exist', () => {
     const { container } = renderWithProvider(
       <TechsSection
@@ -94,7 +125,7 @@ describe('FEATURE - TechsSection', () => {
                 'https://example.com/plain.svg',
               ],
               1
-            ) as any,
+            ),
           },
           styles: { height: 40 },
         }}
@@ -111,7 +142,7 @@ describe('FEATURE - TechsSection', () => {
     const { container } = renderWithProvider(
       <TechsSection
         content={{
-          icons: { javascript: makeIcon('https://example.com/js.svg') as any },
+          icons: { javascript: makeIcon('https://example.com/js.svg') },
           styles: { height: 50 },
         }}
         styles={{ align: 'center', spacing: 12 }}
@@ -125,7 +156,7 @@ describe('FEATURE - TechsSection', () => {
     const { container } = renderWithProvider(
       <TechsSection
         content={{
-          icons: { javascript: makeIcon('https://example.com/js.svg') as any },
+          icons: { javascript: makeIcon('https://example.com/js.svg') },
           styles: { height: 40 },
         }}
         styles={{ align: 'center', spacing: 20 }}
